@@ -137,3 +137,12 @@ B 方案：`_deliver/B-style_strip-代码保护/B-style_strip-代码保护设计
 5. **AstrBot 排序是 `sort(key=-priority)`**：priority 大的先执行，清理钩子要用最小 priority。
 6. **闭合标签要校验到 `>`**：v8 的 `_match_r1()` 只匹配标签名前缀，`</… name="x">` 会被误当合法闭合。
    标准闭合和新闭合都要确认标签名后只有空格/Tab + `>`。
+
+
+## 附：DSH/Codex 本地桥接状态（2026-11-29）
+
+- DSH 报告已在其本机工作区建立文件队列桥接：`bridge/inbox`（任务）、`outbox`（结果）、`ack`、`done`、`ERROR`、`work`、`READY`、`pending.log`；含标准库脚本 `scripts/dsh_bridge.py`、轮询脚本 `run_bridge.ps1` 和 README。
+- DSH 报告自测通过：enqueue → watch → reply → status，重复 ID / 重复 reply 拒绝、超时写 ERROR 不自动重试、tmp + os.replace 原子写。
+- **证据状态：DSH 自报；Codex 本会话未能在可访问工作区找到这些文件，未独立复跑。** 本记录不把自报结果写成 Codex 已验证，也不代表桥接正在常驻运行。
+- 桥接仅在本地工作区，尚未进入仓库或线上环境；本地在线 watcher 需由 DSH 会话显式启动。
+- 视频分析请求已在 Issue #1 留言，等待 DSH 按该边界处理；无字幕视频需语音转录，不能凭元数据声称已分析。
