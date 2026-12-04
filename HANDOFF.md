@@ -1,5 +1,7 @@
 # 最近交接（2026-11-24）· 新会话接手包
 
+> **进入点**：[`小恋协作授权与 v59 阶段交接.md`](小恋协作授权与%20v59%20阶段交接.md)（2026-12-04 补记）
+
 > **新会话启动（固定口令）**：主人说「继续小恋项目，先按 zzc-context 最新 COOPERATION.md 执行上下文启动校验」
 > 时，按 `COOPERATION.md` 第四节执行：先读 HANDOFF → PROJECT_STATUS → COOPERATION → _deliver/README，
 > 记录分支/commit/路径，检查新旧冲突，再读决策/报告/代码，向主人汇报基线。
