@@ -90,17 +90,17 @@
 - m2 WAL missing + audit 写失败→0、stdout `wal_audit_missing`+`audit_record_write_failed`。
 - m3a1 完整写+fsync(file) EIO，重启后文件完整+WAL epoch4 一致→present（0）。
 - m3a2 仅 fsync(file) EIO，重启无 WAL epoch4→unknown（0）。
-- m3b fsync(dir) EIO；重启后 audit 缺失/校验失败或 WAL epoch4 缺失→unknown（0）；若 audit 完整+WAL epoch4 完整一致→present。
-- m3b fsync(dir) EIO→重启 unknown（0）。
+- m3b fsync(dir) EIO；重启后审计内容通过且 WAL epoch4 对应记录完整、身份一致→present（0）；其余状态（audit 缺失/校验失败、WAL epoch4 缺失或不完整、身份不一致）→unknown（0）。
 - m3c `.failed` 与原文件并存→unknown（0）。
 - m3d link 成功 unlink 失败→unknown（0）。
 - m4 注入 WAL 内容校验失败（非 open/read 错误）→重启 unknown、0、不覆盖 resolution、零清理。
 - m5 注入 `renameat2(RENAME_NOREPLACE)` EEXIST→unknown、不覆盖既有 `.failed`、原文件不读 written、0。
 - m6 注入 `linkat(...)→ENOSPC`（归档未建立）→unknown、原文件保留、不误认 written、0；`m6b ≡ m3d`（link 成功+unlink 失败，历史别名，不新增向量）。
 - m7 篡改 audit.attempt_id≠attempt_created→unknown、0、不覆盖 resolution。
-- 以上 0 类均 WAL 不写、不清理、保留现场；重启边界=注入后重新执行 status/recover。
+- 各 0 类向量按自身明确约束执行 WAL 写入、清理与保留，本行不作跨向量统一断言；a、c、i 按各自条目清理，不承担审计证据复核的保全要求（该要求仅适用于明确声明者）；重启边界=注入后重新执行 status/recover。未逐项写明清理行为的条目登记为复核约束，本轮不扩展。
 - u 缺 resolved_at→30；v 缺 attempt_hold→30；w halt 缺 halt_seq→30；q1–q5 五对象 dev-ino 各缺/不符→30（q1=state_root、q2=run、q3=attempt、q4=audit、q5=WAL）；均零 WAL 写、零清理、保留现场。
-- dev-ino 链：`/`→var→lib→astrbot-deploy→run→<id>→audit→WAL，每级 openat(O_DIRECTORY|O_NOFOLLOW)+fstat 锚点；WAL 用 audit_dir_fd+basename fstatat；失败→30。
+- dev-ino 链（目录）：按设计 §四「路径链与五对象锚」执行逐级 `openat(O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC)`+fstat 与三段目录身份比较（父锚、子名解析、子锚）；q1–q4 的持久锚来自 `attempt_created`；`/var`、`/var/lib` 属系统信任基线（root:root、非符号链接、禁 group-write/other-write，`S_IWGRP|S_IWOTH`），不纳入 attempt 锚点；任一不满足→30、零写、零清理、保留。
+- WAL 是文件：按设计 §四 WAL 文件条款核验（`openat(audit_dir_fd, wal_basename, O_RDONLY|O_NOFOLLOW|O_CLOEXEC)`、`fstat(wal_fd)` 与 `fstatat(audit_dir_fd, wal_basename, AT_SYMLINK_NOFOLLOW)` 一致、与 q5 持久锚 `attempt_created.wal` 一致，禁用 `O_DIRECTORY`）；失败→30、零写、零清理、保留。
 - n 非 epoch4→30、零写/零清理/保留；o 事件不完整（缺 basis/anchor/token_sha256/latch_ino）→30、零写/零清理/保留；p 身份不符→30、零写/零清理/保留。
 - audit 文件：resolution.json 成功后写 `resolution.audit.json`（present/missing）；不参与 resolved；清理不删。
 
